@@ -1,11 +1,11 @@
 # proyecto-final-backend
 
 Backend of the IoT datalogger platform. ESP32 nodes publish sensor readings
-over MQTT to a HiveMQ Cloud broker; this repository receives them, stores them
+over MQTT to an EMQX Cloud Serverless broker; this repository receives them, stores them
 in Supabase (Postgres), and exposes them to the web dashboard.
 
 ```
-ESP32 nodes ──MQTT/TLS──> HiveMQ Cloud ──> ingest-worker ──> Supabase (Postgres)
+ESP32 nodes ──MQTT/TLS──> EMQX Cloud  ──> ingest-worker ──> Supabase (Postgres)
                                ^                                   │
                                └── set-sampling-interval <─────────┤ REST / Realtime
                                    (Edge Function)                 v

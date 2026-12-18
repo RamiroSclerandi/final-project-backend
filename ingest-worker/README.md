@@ -1,7 +1,7 @@
 # ingest-worker
 
 MQTT-to-Supabase ingestion worker. Subscribes to `dl/v1/+/data` and
-`dl/v1/+/status` on the HiveMQ Cloud broker, validates and normalizes
+`dl/v1/+/status` on the EMQX Cloud Serverless broker, validates and normalizes
 `datalogger.v1` payloads, auto-registers devices/sensors on first sight, and
 persists measurements idempotently to Supabase.
 
@@ -76,7 +76,7 @@ shares a client id with a still-running instance -- a duplicate id makes the
 broker disconnect one of them (MQTT-3.1.4-2).
 
 `MQTT_CA_CERT_PATH` can stay empty: the default certifi CA bundle validates
-the HiveMQ Cloud broker's certificate chain (Let's Encrypt) without any
+the EMQX Cloud broker's certificate chain (DigiCert Global Root G2) without any
 custom CA.
 
 ## Running locally

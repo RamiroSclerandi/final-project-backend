@@ -9,7 +9,7 @@ const PUBLISH_TIMEOUT_MS = 15_000;
 const topicFor = (mac: string) => `dl/v1/${mac}/config`;
 
 // A full MQTT_WS_URL lets a test stack point at a plain ws:// broker on the
-// container network; production keeps composing the TLS HiveMQ endpoint.
+// container network; production composes the TLS EMQX endpoint (WSS port 8084).
 function brokerUrl(): string | undefined {
   const explicit = Deno.env.get("MQTT_WS_URL");
   if (explicit) return explicit;
