@@ -59,6 +59,8 @@ _POSTGREST_IMAGE = "postgrest/postgrest:v12.2.8"
 _POSTGREST_PORT = 3000
 _IDENTIFIER_PATTERN = re.compile(r"[a-z_][a-z0-9_]*")
 _SCHEMA_RELOAD_TIMEOUT_S = 10.0
+# PostgREST's own "not in the schema cache" errors: unknown function, unknown column.
+_SCHEMA_CACHE_MISS_CODES = frozenset({"PGRST202", "PGRST204"})
 
 
 def _run_sql_file(postgres: PostgresContainer, content: bytes, container_path: str) -> None:
@@ -303,17 +305,23 @@ def wait_for_postgrest() -> Callable[[Callable[[], object], bool], None]:
     reloads asynchronously. A rollback test must wait for the rollback's reload
     before reapplying: otherwise a probe can pass on the stale pre-rollback
     cache, and the rollback's late reload hides the object from the next test.
+
+    Only a schema-cache miss counts as "stopped serving". Any other error, such
+    as Postgres' own "does not exist", also happens while the cache is stale.
+    The probe must therefore consult the cache: an RPC or a write does, but a
+    `select` of a column does not.
     """
 
     def wait(probe: Callable[[], object], serves: bool) -> None:
         deadline = time.monotonic() + _SCHEMA_RELOAD_TIMEOUT_S
         while True:
+            served: bool | None
             try:
                 probe()
                 served = True
-            except APIError:
-                served = False
-            if served == serves:
+            except APIError as error:
+                served = False if error.code in _SCHEMA_CACHE_MISS_CODES else None
+            if served is serves:
                 return
             if time.monotonic() >= deadline:
                 state = "serve" if serves else "stop serving"
