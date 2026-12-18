@@ -4,7 +4,7 @@
 //
 // Exercises createHandler with a REAL local Postgres/Auth/PostgREST client
 // (real RLS, real JWT) and an injected fake for the MQTT boundary: this
-// session holds no real HiveMQ credentials (they are Cloud-only secrets),
+// session holds no real EMQX credentials (they are Cloud-only secrets),
 // so the broker step is covered instead by mqtt.test.ts (topic/payload
 // shape).
 import { createClient } from "npm:@supabase/supabase-js@2";
