@@ -81,8 +81,12 @@ def test_rollback_drops_the_loss_counters_and_reapplying_restores_them(
     wait_for_postgrest: Callable[[Callable[[], object], bool], None],
 ) -> None:
     def probe() -> object:
+        # A write that matches no row: unlike a select, it checks the schema cache.
         return (
-            service_role_client.table("measurements").select("lost,store_drop").limit(1).execute()
+            service_role_client.table("measurements")
+            .update({"lost": 0, "store_drop": 0})
+            .eq("id", -1)
+            .execute()
         )
 
     columns = (
