@@ -1,8 +1,8 @@
-"""Decode the fixed 46-byte LoRaWAN uplink sent by the XIAO node.
+"""Decode the fixed 42-byte LoRaWAN uplink sent by the XIAO node.
 
 The layout mirrors `include/codec/CompactBinaryCodec.h` in the firmware: a 12-byte
-header followed by 14 big-endian fields in a fixed order. A field whose validity
-mask bit is clear carries no reading.
+header followed by the 12 EMpro channels as big-endian fields in a fixed order.
+A field whose validity mask bit is clear carries no reading.
 """
 
 from dataclasses import dataclass
@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from ingest.domain.payload import Channel
 
 FORMAT_VERSION = 1
-MESSAGE_BYTES = 46
+MESSAGE_BYTES = 42
 _HEADER_BYTES = 12
 
 
@@ -27,8 +27,6 @@ class _Field:
 
 # Order fixes both the offsets and the mask bits; it must match the firmware.
 _FIELDS: tuple[_Field, ...] = (
-    _Field("BMP280", "temperature", "degC", "", 2, True, 100),
-    _Field("BMP280", "pressure", "hPa", "", 2, False, 10),
     _Field("EMPRO", "voltage", "V", "l1", 2, False, 10),
     _Field("EMPRO", "voltage", "V", "l2", 2, False, 10),
     _Field("EMPRO", "voltage", "V", "l3", 2, False, 10),
@@ -68,7 +66,7 @@ def decode_compact_uplink(data: bytes) -> CompactUplink:
         data: The application payload, already decrypted and base64-decoded.
 
     Returns:
-        The header counters and the 14 channels in wire order.
+        The header counters and the 12 channels in wire order.
 
     Raises:
         ValueError: If the length, format version or validity mask is not one this
